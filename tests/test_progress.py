@@ -23,7 +23,8 @@ class TestProgress:
             nonlocal seen_posteval
             seen_posteval = True
 
-        image = pyvips.Image.black(1, 100000)
+        # Give workers enough work to emit an intermediate progress signal.
+        image = pyvips.Image.black(2, 1000000)
         image.set_progress(True)
         image.signal_connect('preeval', preeval_cb)
         image.signal_connect('eval', eval_cb)
