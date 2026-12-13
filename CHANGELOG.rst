@@ -1,6 +1,7 @@
 ## master
 
 - new_from_array() propagate interpretation into array interfaces [BSAIPF]
+- add openbsd support
 
 ## Version 3.2.0 (released 29 Aug 2026)
 

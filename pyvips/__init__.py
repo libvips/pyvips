@@ -12,13 +12,18 @@ logger.addHandler(logging.NullHandler())
 
 def library_name(name, abi_number, lib_prefix='lib'):
     is_windows = os.name == 'nt'
-    is_mac = sys.platform == 'darwin'
+    is_mac = sys.platform.startswith('darwin')
+    is_openbsd = sys.platform.startswith('openbsd')
 
     if is_windows:
         return f'{lib_prefix}{name}-{abi_number}.dll'
     elif is_mac:
         return f'{lib_prefix}{name}.{abi_number}.dylib'
+    elif is_openbsd:
+        # ABI version numbers are not useful on openbsd
+        return f'{lib_prefix}{name}.so'
     else:
+        # all other *nix like OSes
         return f'{lib_prefix}{name}.so.{abi_number}'
 
 # pull in our module version number
