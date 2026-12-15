@@ -6,6 +6,8 @@ import pyvips
 
 
 class TestProgress:
+    @pytest.mark.skipif(not pyvips.at_least_libvips(8, 19),
+                        reason="requires libvips >= 8.19")
     def test_progress(self):
         seen_preeval = False
         seen_eval = False
@@ -23,6 +25,8 @@ class TestProgress:
             nonlocal seen_posteval
             seen_posteval = True
 
+        # the image must be large enough for two work unit allocations (since
+        # progress is reported for the previously processed work unit)
         image = pyvips.Image.black(1, 100000)
         image.set_progress(True)
         image.signal_connect('preeval', preeval_cb)
