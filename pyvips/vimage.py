@@ -1311,33 +1311,36 @@ class Image(pyvips.VipsObject, metaclass=ImageType):
                 # Pillow requires the two spatial dimensions.
                 data = data.reshape(self.height, self.width)
             return PILImage.fromarray(data)
-
-        data = self.write_to_memory()
-
-        if self.bands == 2:
-            mode = 'RGBA'
-            rawmode = 'LA;16B'
-            # Pillow only accepts LA;16B. Byteswap on little-endian systems.
-            if sys.byteorder == 'little':
-                swapped = array.array('H')
-                swapped.frombytes(data)
-                swapped.byteswap()
-                data = swapped.tobytes()
-        elif self.bands == 3:
-            mode = 'RGB'
-            rawmode = 'RGB;16L' if sys.byteorder == 'little' else 'RGB;16B'
-        elif self.bands == 4:
-            mode = 'RGBA'
-            rawmode = 'RGBA;16L' if sys.byteorder == 'little' else 'RGBA;16B'
         else:
-            raise ValueError('PIL does not support 16-bit images ' +
-                             'with more than 4 bands')
+            data = self.write_to_memory()
 
-        return PILImage.frombytes(mode,
-                                  (self.width, self.height),
-                                  data,
-                                  'raw',
-                                  rawmode)
+            if self.bands == 2:
+                mode = 'RGBA'
+                rawmode = 'LA;16B'
+                # Pillow only accepts LA;16B. Byteswap on little-endian
+                # systems.
+                if sys.byteorder == 'little':
+                    swapped = array.array('H')
+                    swapped.frombytes(data)
+                    swapped.byteswap()
+                    data = swapped.tobytes()
+            elif self.bands == 3:
+                mode = 'RGB'
+                rawmode = \
+                    'RGB;16L' if sys.byteorder == 'little' else 'RGB;16B'
+            elif self.bands == 4:
+                mode = 'RGBA'
+                rawmode = \
+                    'RGBA;16L' if sys.byteorder == 'little' else 'RGBA;16B'
+            else:
+                raise ValueError('PIL does not support 16-bit images ' +
+                                 'with more than 4 bands')
+
+            return PILImage.frombytes(mode,
+                                      (self.width, self.height),
+                                      data,
+                                      'raw',
+                                      rawmode)
 
     def __repr__(self):
         if (
