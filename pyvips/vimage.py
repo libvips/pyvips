@@ -1305,7 +1305,12 @@ class Image(pyvips.VipsObject, metaclass=ImageType):
             raise ImportError('PIL not available') from err
 
         if self.bands == 1 or self.format != 'ushort':
-            return PILImage.fromarray(self.numpy())
+            data = self.numpy()
+            if self.bands == 1:
+                # numpy() collapses single-pixel, single-band images to 0D.
+                # Pillow requires the two spatial dimensions.
+                data = data.reshape(self.height, self.width)
+            return PILImage.fromarray(data)
 
         data = self.write_to_memory()
 

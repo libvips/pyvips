@@ -578,6 +578,24 @@ class TestImage:
         assert pim.getpixel((0, 0)) == 0x1234
         assert pim.getpixel((1, 0)) == 0x9ABC
 
+    @pytest.mark.parametrize('fmt, value', [
+        ('uchar', 128),
+        ('ushort', 0x1234),
+        ('int', -1234),
+        ('float', 1.5),
+    ])
+    def test_to_PIL_single_pixel(self, fmt, value):
+        pytest.importorskip('PIL.Image')
+        pytest.importorskip('numpy')
+
+        im = (pyvips.Image.black(3, 3) + value).cast(fmt)
+        im = im.crop(1, 1, 1, 1)
+
+        assert im.numpy().ndim == 0
+        pim = im.pil()
+        assert pim.size == (1, 1)
+        assert pim.getpixel((0, 0)) == value
+
     def test_to_PIL_16bit_5band_unsupported(self):
         try:
             import PIL.Image        # noqa: F401
