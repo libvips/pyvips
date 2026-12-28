@@ -125,7 +125,7 @@ FORMAT_TO_TYPESTR = dict((v, k) for k, v in TYPESTR_TO_FORMAT.items())
 
 # see https://docs.python.org/3/library/struct.html
 FORMAT_TO_PYFORMAT = {'uchar': 'B',
-                      'char': 'c',
+                      'char': 'b',
                       'ushort': 'H',
                       'short': 'h',
                       'uint': 'I',
