@@ -381,6 +381,19 @@ class TestImage:
         assert im.cast('float').tolist() == lst
         assert im.cast('complex').tolist() == lst
 
+    @pytest.mark.parametrize('format, values', [
+        ('char', [[-128, -1, 0], [1, 42, 127]]),
+        ('uchar', [[0, 1, 127], [128, 254, 255]]),
+        ('short', [[-32768, -1, 0], [1, 42, 32767]]),
+        ('ushort', [[0, 1, 32767], [32768, 65534, 65535]]),
+        ('int', [[-2147483648, -1, 0], [1, 42, 2147483647]]),
+        ('uint', [[0, 1, 2147483647], [2147483648, 4294967294, 4294967295]]),
+    ])
+    def test_tolist_integer_formats(self, format, values):
+        im = pyvips.Image.new_from_array(values).cast(format)
+
+        assert im.tolist() == values
+
     def test_from_PIL(self):
         try:
             import PIL.Image
